@@ -34,3 +34,67 @@ func TestGatewayHeaderClaimsIgnoresUntrustedIdentityHeaders(t *testing.T) {
 		t.Fatalf("status=%d, want %d", res.Code, http.StatusUnauthorized)
 	}
 }
+
+func TestTeacherCanReadButCannotWriteCanonicalAcademicResources(t *testing.T) {
+	DefaultPermissionsClient = nil
+
+	for _, permission := range []string{
+		"academics:subjects:read",
+		"academics:timetable:read",
+		"academics:grading:read",
+	} {
+		t.Run(permission, func(t *testing.T) {
+			called := false
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })))
+			req := trustedGatewayRequest(http.MethodGet, "subject_teacher")
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, req)
+			if res.Code != http.StatusOK || !called {
+				t.Fatalf("permission=%s status=%d called=%v", permission, res.Code, called)
+			}
+		})
+	}
+
+	for _, permission := range []string{
+		"academics:subjects:write",
+		"academics:timetable:write",
+	} {
+		t.Run(permission, func(t *testing.T) {
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+			req := trustedGatewayRequest(http.MethodPost, "subject_teacher")
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, req)
+			if res.Code != http.StatusForbidden {
+				t.Fatalf("permission=%s status=%d, want %d", permission, res.Code, http.StatusForbidden)
+			}
+		})
+	}
+}
+
+func TestAcademicCoordinatorCanWriteCanonicalAcademicResources(t *testing.T) {
+	DefaultPermissionsClient = nil
+	for _, permission := range []string{
+		"academics:subjects:write",
+		"academics:timetable:write",
+	} {
+		t.Run(permission, func(t *testing.T) {
+			called := false
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })))
+			req := trustedGatewayRequest(http.MethodPost, "stage_coordinator")
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, req)
+			if res.Code != http.StatusOK || !called {
+				t.Fatalf("permission=%s status=%d called=%v", permission, res.Code, called)
+			}
+		})
+	}
+}
+
+func trustedGatewayRequest(method, role string) *http.Request {
+	req := httptest.NewRequest(method, "/academic-resource", nil)
+	req.Header.Set("X-Gateway-Service", "scholarplatforms-apigateway")
+	req.Header.Set("X-User-ID", "user-1")
+	req.Header.Set("X-School-ID", "school-1")
+	req.Header.Set("X-User-Role", role)
+	return req
+}
