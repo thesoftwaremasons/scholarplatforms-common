@@ -248,12 +248,17 @@ func checkPermission(userRoles []string, permission string) bool {
 		"assessments:write": {roles.SchoolAdmin, roles.CampusAdmin, roles.ClassTeacher, roles.SubjectTeacher},
 
 		// Curriculum and subjects
-		"curriculum:read":          {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
-		"curriculum:write":         {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
-		"subjects:read":            {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
-		"subjects:write":           {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
-		"academics:subjects:read":  {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
-		"academics:subjects:write": {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"curriculum:read":               {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"curriculum:write":              {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"subjects:read":                 {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"subjects:write":                {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"academics:subjects:read":       {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:subjects:write":      {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"academics:classes:write":       {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"academics:assignments:write":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:assignments:grade":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:grading:write":       {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:academic_year:write": {roles.SchoolAdmin},
 
 		// Timetable
 		"timetable:read":            {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
