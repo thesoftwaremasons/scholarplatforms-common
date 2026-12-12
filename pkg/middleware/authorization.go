@@ -239,6 +239,7 @@ func checkPermission(userRoles []string, permission string) bool {
 		"students:read":   {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher, roles.Registrar, roles.SupportStaff},
 		"students:write":  {roles.SchoolAdmin, roles.CampusAdmin, roles.ClassTeacher, roles.Registrar},
 		"students:delete": {roles.SchoolAdmin, roles.Registrar},
+		"students:import": {roles.SchoolAdmin, roles.Registrar},
 
 		// Grades and assessments
 		"grades:read":       {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
@@ -278,6 +279,16 @@ func checkPermission(userRoles []string, permission string) bool {
 		// Role management
 		"roles:assign": {roles.SchoolAdmin, roles.CampusAdmin},
 		"roles:revoke": {roles.SchoolAdmin, roles.CampusAdmin},
+
+		// Website and communications management
+		"cms:pages:read":    {roles.SchoolAdmin},
+		"cms:pages:write":   {roles.SchoolAdmin},
+		"cms:posts:read":    {roles.SchoolAdmin, roles.CampusAdmin},
+		"cms:posts:write":   {roles.SchoolAdmin, roles.CampusAdmin},
+		"cms:posts:delete":  {roles.SchoolAdmin},
+		"cms:posts:publish": {roles.SchoolAdmin},
+		"cms:media:read":    {roles.SchoolAdmin},
+		"cms:media:write":   {roles.SchoolAdmin},
 
 		// Reports
 		"reports:read": {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher, roles.FinanceOfficer, roles.Registrar, roles.SupportStaff},

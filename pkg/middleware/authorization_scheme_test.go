@@ -90,6 +90,50 @@ func TestAcademicCoordinatorCanWriteCanonicalAcademicResources(t *testing.T) {
 	}
 }
 
+func TestTeacherCannotUseAdministrativeImportOrCMSPermissions(t *testing.T) {
+	DefaultPermissionsClient = nil
+	for _, permission := range []string{
+		"students:import",
+		"cms:pages:read",
+		"cms:pages:write",
+		"cms:posts:write",
+		"cms:posts:delete",
+	} {
+		t.Run(permission, func(t *testing.T) {
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, trustedGatewayRequest(http.MethodPost, "subject_teacher"))
+			if res.Code != http.StatusForbidden {
+				t.Fatalf("permission=%s status=%d, want %d", permission, res.Code, http.StatusForbidden)
+			}
+		})
+	}
+}
+
+func TestAdministrativeRolesRetainImportAndCMSPermissions(t *testing.T) {
+	DefaultPermissionsClient = nil
+	tests := []struct {
+		role       string
+		permission string
+	}{
+		{role: "school_admin", permission: "students:import"},
+		{role: "registrar", permission: "students:import"},
+		{role: "school_admin", permission: "cms:pages:write"},
+		{role: "campus_admin", permission: "cms:posts:write"},
+	}
+	for _, test := range tests {
+		t.Run(test.role+"/"+test.permission, func(t *testing.T) {
+			called := false
+			handler := GatewayHeaderClaims()(RequirePermission(test.permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })))
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, trustedGatewayRequest(http.MethodPost, test.role))
+			if res.Code != http.StatusOK || !called {
+				t.Fatalf("permission=%s role=%s status=%d called=%v", test.permission, test.role, res.Code, called)
+			}
+		})
+	}
+}
+
 func trustedGatewayRequest(method, role string) *http.Request {
 	req := httptest.NewRequest(method, "/academic-resource", nil)
 	req.Header.Set("X-Gateway-Service", "scholarplatforms-apigateway")
