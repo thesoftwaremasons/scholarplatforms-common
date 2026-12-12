@@ -237,7 +237,7 @@ func checkPermission(userRoles []string, permission string) bool {
 
 		// Student management
 		"students:read":   {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher, roles.Registrar, roles.SupportStaff},
-		"students:write":  {roles.SchoolAdmin, roles.CampusAdmin, roles.ClassTeacher, roles.Registrar},
+		"students:write":  {roles.SchoolAdmin, roles.CampusAdmin, roles.Registrar},
 		"students:delete": {roles.SchoolAdmin, roles.Registrar},
 		"students:import": {roles.SchoolAdmin, roles.Registrar},
 
@@ -258,6 +258,10 @@ func checkPermission(userRoles []string, permission string) bool {
 		"academics:assignments:write":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
 		"academics:assignments:grade":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
 		"academics:grading:write":       {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:assignments:read":    {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:grading:approve":     {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
+		"academics:reports:read":        {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:reports:publish":     {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
 		"academics:academic_year:write": {roles.SchoolAdmin},
 
 		// Timetable

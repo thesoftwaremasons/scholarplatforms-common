@@ -172,6 +172,44 @@ func TestTeacherAIPermissionsSeparateTeachingFromSetup(t *testing.T) {
 	}
 }
 
+func TestTeacherCanReadCalendarButCannotAdministerEnrollmentOrAcademicYear(t *testing.T) {
+	DefaultPermissionsClient = nil
+
+	for _, permission := range []string{
+		"academics:timetable:read",
+		"academics:assignments:read",
+		"academics:reports:read",
+		"students:read",
+	} {
+		t.Run("allow/"+permission, func(t *testing.T) {
+			called := false
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })))
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, trustedGatewayRequest(http.MethodGet, "class_teacher"))
+			if res.Code != http.StatusOK || !called {
+				t.Fatalf("permission=%s status=%d called=%v", permission, res.Code, called)
+			}
+		})
+	}
+
+	for _, permission := range []string{
+		"students:write",
+		"students:import",
+		"academics:academic_year:write",
+		"academics:grading:approve",
+		"academics:reports:publish",
+	} {
+		t.Run("deny/"+permission, func(t *testing.T) {
+			handler := GatewayHeaderClaims()(RequirePermission(permission)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, trustedGatewayRequest(http.MethodPost, "class_teacher"))
+			if res.Code != http.StatusForbidden {
+				t.Fatalf("permission=%s status=%d, want %d", permission, res.Code, http.StatusForbidden)
+			}
+		})
+	}
+}
+
 func trustedGatewayRequest(method, role string) *http.Request {
 	req := httptest.NewRequest(method, "/academic-resource", nil)
 	req.Header.Set("X-Gateway-Service", "scholarplatforms-apigateway")
