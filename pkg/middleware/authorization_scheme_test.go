@@ -172,6 +172,23 @@ func TestTeacherAIPermissionsSeparateTeachingFromSetup(t *testing.T) {
 	}
 }
 
+func TestStudentCanSubmitOnlyOwnAssignmentWorkflow(t *testing.T) {
+	DefaultPermissionsClient = nil
+	allowed := GatewayHeaderClaims()(RequirePermission("academics:assignments:submit")(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+	allowedResponse := httptest.NewRecorder()
+	allowed.ServeHTTP(allowedResponse, trustedGatewayRequest(http.MethodPost, "student"))
+	if allowedResponse.Code != http.StatusOK {
+		t.Fatalf("student submit status = %d, want %d", allowedResponse.Code, http.StatusOK)
+	}
+
+	denied := GatewayHeaderClaims()(RequirePermission("academics:assignments:submit")(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+	deniedResponse := httptest.NewRecorder()
+	denied.ServeHTTP(deniedResponse, trustedGatewayRequest(http.MethodPost, "subject_teacher"))
+	if deniedResponse.Code != http.StatusForbidden {
+		t.Fatalf("teacher submit status = %d, want %d", deniedResponse.Code, http.StatusForbidden)
+	}
+}
+
 func TestTeacherCanReadCalendarButCannotAdministerEnrollmentOrAcademicYear(t *testing.T) {
 	DefaultPermissionsClient = nil
 

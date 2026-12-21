@@ -257,6 +257,7 @@ func checkPermission(userRoles []string, permission string) bool {
 		"academics:classes:write":       {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
 		"academics:assignments:write":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
 		"academics:assignments:grade":   {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
+		"academics:assignments:submit":  {roles.Student},
 		"academics:grading:write":       {roles.SchoolAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
 		"academics:assignments:read":    {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator, roles.ClassTeacher, roles.SubjectTeacher},
 		"academics:grading:approve":     {roles.SchoolAdmin, roles.CampusAdmin, roles.StageCoordinator},
